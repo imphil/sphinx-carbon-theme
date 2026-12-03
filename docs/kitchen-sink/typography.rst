@@ -32,6 +32,17 @@ Fifth-level heading
 
 Short paragraph.
 
+Headings with ``inline_code()``
+-------------------------------
+
+Inline code in a heading scales with the heading.
+
+Third level with ``code``
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Fourth level with ``code``
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+
 Quotes
 ------
 

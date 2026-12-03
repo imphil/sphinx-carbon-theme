@@ -48,6 +48,7 @@ def test_static_assets_copied(demo: Path) -> None:
     assert (static / "styles" / "carbon-sphinx.css").is_file()
     assert (static / "fonts" / "plex.css").is_file()
     assert (static / "fonts" / "IBMPlexSans-Regular.woff2").is_file()
+    assert (static / "fonts" / "IBMPlexSerif-Regular.woff2").is_file()
 
 
 def test_page_structure(demo: Path) -> None:

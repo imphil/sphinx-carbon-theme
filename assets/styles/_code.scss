@@ -14,8 +14,12 @@
 
   code.literal,
   :not(pre) > code {
-    @include type.type-style('code-02');
-
+    // Relative, not Carbon's fixed code-02 size, so inline code scales with
+    // its context (headings, captions, tables). In 16px body text this is
+    // exactly code-02's 14px.
+    font-size: 0.875em;
+    letter-spacing: 0;
+    line-height: inherit;
     padding: 0 $spacing-02;
     border-radius: 4px;
     background: $layer-01;

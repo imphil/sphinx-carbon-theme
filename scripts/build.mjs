@@ -52,7 +52,15 @@ const FONTS = [
   ["plex-mono", "IBMPlexMono-Regular", 400, "normal"],
   ["plex-mono", "IBMPlexMono-Italic", 400, "italic"],
   ["plex-mono", "IBMPlexMono-SemiBold", 600, "normal"],
+  // Carbon's quotation-01 type style (epigraphs, pull quotes).
+  ["plex-serif", "IBMPlexSerif-Regular", 400, "normal"],
 ];
+
+const FONT_FAMILIES = {
+  "plex-sans": "IBM Plex Sans",
+  "plex-mono": "IBM Plex Mono",
+  "plex-serif": "IBM Plex Serif",
+};
 
 function log(msg) {
   console.log(`[carbon-sphinx] ${msg}`);
@@ -109,7 +117,7 @@ function copyFonts() {
   for (const [pkg, stem, weight, style] of FONTS) {
     const src = path.join(nodeModules, "@ibm", pkg, "fonts/complete/woff2", `${stem}.woff2`);
     fs.copyFileSync(src, path.join(out, `${stem}.woff2`));
-    const family = pkg === "plex-sans" ? "IBM Plex Sans" : "IBM Plex Mono";
+    const family = FONT_FAMILIES[pkg];
     css +=
       `@font-face{font-family:"${family}";font-style:${style};font-weight:${weight};` +
       `font-display:swap;src:url("${stem}.woff2") format("woff2")}\n`;

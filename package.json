@@ -13,7 +13,8 @@
     "@carbon/styles": "1.120.0",
     "@carbon/web-components": "2.68.0",
     "@ibm/plex-mono": "2.5.0",
-    "@ibm/plex-sans": "2.0.0"
+    "@ibm/plex-sans": "2.0.0",
+    "@ibm/plex-serif": "2.0.0"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
