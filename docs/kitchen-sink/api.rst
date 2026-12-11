@@ -1,5 +1,5 @@
-API reference
-=============
+API reference for ``demo_module``
+=================================
 
 .. automodule:: demo_module
    :members:
