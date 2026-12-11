@@ -4,9 +4,9 @@ Carbon Sphinx Theme
 A Sphinx theme implementing the `IBM Carbon Design System
 <https://carbondesignsystem.com/>`_.
 
-It uses Carbon's own packages: the UI shell web components for the header
-and side navigation, and ``@carbon/styles`` design tokens, type scale and
-component styles for the page content. Assets are compiled when the theme is
+It uses Carbon's own packages: ``@carbon/styles`` for the UI shell (header
+and side navigation) and for the design tokens, type scale and component
+styles of the page content, and ``@carbon/icons``. Assets are compiled when the theme is
 released, so building documentation needs nothing but Python.
 
 .. code-block:: python

@@ -1,19 +1,9 @@
 // Runtime behaviour for the Carbon Sphinx theme.
 //
-// Only the Carbon web components the templates use are imported, so the
-// bundle stays as small as the UI shell allows.
-
-import "@carbon/web-components/es/components/ui-shell/header.js";
-import "@carbon/web-components/es/components/ui-shell/header-name.js";
-import "@carbon/web-components/es/components/ui-shell/header-nav.js";
-import "@carbon/web-components/es/components/ui-shell/header-nav-item.js";
-import "@carbon/web-components/es/components/ui-shell/header-menu-button.js";
-import "@carbon/web-components/es/components/ui-shell/header-global-action.js";
-import "@carbon/web-components/es/components/ui-shell/header-panel.js";
-import "@carbon/web-components/es/components/ui-shell/side-nav.js";
-import "@carbon/web-components/es/components/ui-shell/side-nav-items.js";
-import "@carbon/web-components/es/components/ui-shell/side-nav-link.js";
-import "@carbon/web-components/es/components/ui-shell/header-side-nav-items.js";
+// The UI shell is static HTML styled by @carbon/styles, complete without
+// this script. The script only adds behaviour by toggling Carbon's state
+// classes: the menu on small screens, the search panel, tooltips, the
+// light/dark toggle, navigation expand/collapse and the TOC scroll spy.
 
 const MODE_KEY = "carbon-sphinx-mode";
 const MODES = ["auto", "light", "dark"];
@@ -57,10 +47,12 @@ function applyMode(mode) {
 
   const toggle = document.querySelector("[data-carbon-theme-toggle]");
   if (toggle) {
-    toggle.setAttribute("tooltip-text", MODE_LABELS[mode]);
-    toggle.setAttribute("aria-label", MODE_LABELS[mode]);
+    // The tooltip text is also the button's accessible name.
+    const tooltip = document.getElementById(toggle.getAttribute("aria-labelledby"));
+    if (tooltip) tooltip.textContent = MODE_LABELS[mode];
     for (const icon of toggle.querySelectorAll("[data-mode-icon]")) {
-      icon.hidden = icon.dataset.modeIcon !== mode;
+      // SVG elements have no `hidden` property; set the attribute.
+      icon.toggleAttribute("hidden", icon.dataset.modeIcon !== mode);
     }
   }
 }
@@ -83,7 +75,7 @@ function setupThemeToggle() {
  * the full tree is shown, so navigation never depends on this code.
  */
 function setupNavigation() {
-  const nav = document.querySelector("nav.carbon-nav");
+  const nav = document.querySelector(".carbon-nav-tree");
   if (!nav) return;
   const chevron = document.getElementById("carbon-icon-chevron");
   let counter = 0;
@@ -112,26 +104,122 @@ function setupNavigation() {
   nav.querySelector("a.current")?.scrollIntoView({ block: "center" });
 }
 
+// ---------------------------------------------------------------- menu
+
+/** The header menu button opens the side nav on small screens. */
+function setupMenu() {
+  const button = document.querySelector("[data-carbon-menu-toggle]");
+  const nav = document.getElementById("carbon-side-nav");
+  const overlay = document.querySelector("[data-carbon-side-nav-overlay]");
+  if (!button || !nav) return;
+
+  const setOpen = (open) => {
+    nav.classList.toggle("cds--side-nav--expanded", open);
+    overlay?.classList.toggle("cds--side-nav__overlay-active", open);
+    button.classList.toggle("cds--header__action--active", open);
+    button.setAttribute("aria-expanded", String(open));
+    const label = open ? button.dataset.labelClose : button.dataset.labelOpen;
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    for (const icon of button.querySelectorAll("[data-menu-icon]")) {
+      icon.toggleAttribute("hidden", icon.dataset.menuIcon !== (open ? "open" : "closed"));
+    }
+  };
+  const isOpen = () => button.getAttribute("aria-expanded") === "true";
+
+  button.addEventListener("click", () => setOpen(!isOpen()));
+  overlay?.addEventListener("click", () => setOpen(false));
+  // Following a link (possibly to a section of this page) closes the menu.
+  nav.addEventListener("click", (event) => {
+    if (event.target.closest("a")) setOpen(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && isOpen()) {
+      setOpen(false);
+      button.focus();
+    }
+  });
+}
+
 // ---------------------------------------------------------------- search
 
+/**
+ * The header search action is a link to the search page; with this script
+ * it opens Carbon's header panel with a search field instead.
+ */
 function setupSearchPanel() {
   const action = document.querySelector("[data-carbon-search-toggle]");
   const panel = document.getElementById("carbon-search-panel");
   if (!action || !panel) return;
-  // Focus the input once the panel opens.
-  new MutationObserver(() => {
-    if (panel.hasAttribute("expanded")) {
-      requestAnimationFrame(() => panel.querySelector("input")?.focus());
+  action.setAttribute("role", "button");
+  action.setAttribute("aria-controls", panel.id);
+  action.setAttribute("aria-expanded", "false");
+
+  const isOpen = () => panel.classList.contains("cds--header-panel--expanded");
+  const setOpen = (open) => {
+    panel.classList.toggle("cds--header-panel--expanded", open);
+    action.classList.toggle("cds--header__action--active", open);
+    action.setAttribute("aria-expanded", String(open));
+    // preventScroll: the panel is still zero wide while it opens; scrolling
+    // the input into view would shift the panel's content sideways.
+    if (open) panel.querySelector("input")?.focus({ preventScroll: true });
+  };
+
+  action.addEventListener("click", (event) => {
+    event.preventDefault();
+    setOpen(!isOpen());
+  });
+  // Close on Escape and on clicks outside the panel.
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && isOpen()) {
+      setOpen(false);
+      action.focus();
     }
-  }).observe(panel, { attributes: true, attributeFilter: ["expanded"] });
+  });
+  document.addEventListener("click", (event) => {
+    if (isOpen() && !panel.contains(event.target) && !action.contains(event.target)) {
+      setOpen(false);
+    }
+  });
   // "/" opens search, like most documentation sites.
   document.addEventListener("keydown", (event) => {
     if (event.key !== "/" || event.defaultPrevented) return;
-    const target = event.target;
-    if (target.closest?.("input, textarea, select, [contenteditable]")) return;
+    if (event.target.closest?.("input, textarea, select, [contenteditable]")) return;
     event.preventDefault();
-    if (!panel.hasAttribute("expanded")) action.click();
+    setOpen(true);
   });
+}
+
+// ---------------------------------------------------------------- tooltips
+
+/**
+ * Show Carbon's icon-button tooltips (markup from the header_action macro)
+ * on hover and keyboard focus, as Carbon's Tooltip does.
+ */
+function setupTooltips() {
+  for (const container of document.querySelectorAll("[data-carbon-tooltip]")) {
+    const trigger = container.querySelector("a, button");
+    const popover = container.querySelector(".cds--popover");
+    let timer;
+    const setOpen = (open, delay = 0) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        container.classList.toggle("cds--popover--open", open);
+        popover?.setAttribute("aria-hidden", String(!open));
+      }, delay);
+    };
+    container.addEventListener("pointerenter", () => setOpen(true, 100));
+    container.addEventListener("pointerleave", () => setOpen(false, 300));
+    trigger?.addEventListener("focus", () => {
+      if (trigger.matches(":focus-visible")) setOpen(true);
+    });
+    trigger?.addEventListener("blur", () => setOpen(false));
+    // Clicking the button (opening a panel, switching theme) hides it.
+    trigger?.addEventListener("click", () => setOpen(false));
+    container.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") setOpen(false);
+    });
+  }
 }
 
 // ---------------------------------------------------------------- page toc
@@ -211,7 +299,9 @@ function init() {
   setupThemeToggle();
   wrapTables();
   setupNavigation();
+  setupMenu();
   setupSearchPanel();
+  setupTooltips();
   setupScrollSpy();
 }
 

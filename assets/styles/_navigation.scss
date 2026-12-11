@@ -13,6 +13,13 @@
 .carbon-nav {
   padding-bottom: $spacing-07;
 
+  // The header-links list is itself a .carbon-nav.
+  &:is(ul) {
+    margin-top: 0;
+    padding-inline-start: 0;
+    list-style: none;
+  }
+
   ul {
     padding: 0;
     margin: 0;
@@ -99,6 +106,15 @@
   color: inherit;
   font-size: 0.875em;
   letter-spacing: 0;
+}
+
+// Until the script has added the buttons, show branches collapsed as it
+// will (only the current page's branch open), so the tree doesn't jump.
+// Without JavaScript the whole tree stays visible.
+@media (scripting: enabled) {
+  .carbon-nav li:not(.current, .carbon-nav__parent) > ul {
+    display: none;
+  }
 }
 
 // Expand/collapse buttons are added by JavaScript.

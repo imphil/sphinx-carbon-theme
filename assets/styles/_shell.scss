@@ -1,68 +1,37 @@
-// Page frame around the Carbon UI shell web components (cds-header,
-// cds-side-nav). The components style themselves; this file positions the
-// page content next to them and keeps the page usable before (or without)
-// JavaScript.
+// Page frame: Carbon's UI shell (header, header panel, side nav) is static
+// HTML styled by @carbon/styles' ui-shell CSS, so it is laid out completely
+// on first paint. This file only adds what the theme needs on top: the
+// page grid next to the side nav, hidden states for keyboard users, and a
+// layout without JavaScript.
 
 @use '@carbon/styles/scss/theme' as *;
 @use '@carbon/styles/scss/type';
 @use '@carbon/styles/scss/spacing' as *;
 @use '@carbon/styles/scss/breakpoint' as *;
-@use '@carbon/styles/scss/motion' as *;
 
 // --------------------------------------------------------------- header
 
-cds-header {
-  // Header items (logo, project name) inherit header text colour.
-  .carbon-header__logo {
-    display: block;
-    height: 1.5rem;
-    width: auto;
-    margin-inline-end: $spacing-03;
-  }
+.carbon-header__logo {
+  display: block;
+  height: 1.5rem;
+  width: auto;
+  margin-inline-end: $spacing-03;
 }
 
-cds-header-global-action svg {
-  width: 1.25rem;
-  height: 1.25rem;
+// Only the icon matching the current state is shown (theme mode, menu).
+:is([data-mode-icon], [data-menu-icon])[hidden] {
+  display: none;
 }
 
-// Before the components are defined (or with JavaScript disabled) render a
-// plain bar so the page does not jump around.
-cds-header:not(:defined) {
-  position: fixed;
-  z-index: 8000;
-  top: 0;
-  right: 0;
-  left: 0;
-  display: flex;
-  height: var(--carbon-header-height);
-  align-items: center;
-  padding: 0 $spacing-05;
-  border-bottom: 1px solid $border-subtle;
-  background: $background;
+// --------------------------------------------------------------- search panel
 
-  cds-header-menu-button,
-  cds-header-global-action,
-  cds-header-panel {
-    display: none;
-  }
-
-  cds-header-name {
-    @include type.type-style('body-compact-01');
-
-    font-weight: 600;
-  }
-
-  cds-header-nav {
-    display: flex;
-    gap: $spacing-05;
-    margin-inline-start: $spacing-07;
-  }
+// A collapsed panel is zero wide but its field would still take keyboard
+// focus; hide it from focus and assistive technology too.
+.cds--header-panel:not(.cds--header-panel--expanded) {
+  visibility: hidden;
 }
 
-// ---------------------------------------------------------------- search panel
-
-cds-header-panel .carbon-header-search {
+.carbon-header-search {
   padding: $spacing-05;
 }
 
@@ -79,16 +48,32 @@ cds-header-panel .carbon-header-search {
 
 // --------------------------------------------------------------- side nav
 
-cds-side-nav:not(:defined) {
-  display: none;
+// Below the lg breakpoint the side nav is closed (zero wide) until the menu
+// button opens it; keep its links out of the tab order while closed.
+@include breakpoint-down(lg) {
+  .cds--side-nav--ux:not(.cds--side-nav--expanded) {
+    visibility: hidden;
+  }
 }
 
-// Without JavaScript, show the navigation in the page flow instead.
+// Without JavaScript there is no menu button or search panel: show the
+// navigation in the page flow on small screens, and hide the buttons that
+// need a script. (The search button is a link to the search page and stays.)
 @media (scripting: none) {
-  cds-side-nav:not(:defined) {
-    display: block;
-    margin-top: var(--carbon-header-height);
-    border-bottom: 1px solid $border-subtle;
+  .cds--header__menu-toggle,
+  .cds--header__global [data-carbon-tooltip]:has([data-carbon-theme-toggle]) {
+    display: none;
+  }
+
+  @include breakpoint-down(lg) {
+    .cds--side-nav--ux {
+      position: static;
+      width: auto;
+      height: auto;
+      margin-top: var(--carbon-header-height);
+      border-bottom: 1px solid $border-subtle;
+      visibility: visible;
+    }
   }
 }
 
@@ -132,43 +117,4 @@ cds-side-nav:not(:defined) {
 .carbon-article {
   min-width: 0;
   max-width: var(--carbon-content-max-width);
-}
-
-.carbon-header__global {
-  display: flex;
-  height: 100%;
-  margin-inline-start: auto;
-}
-
-.carbon-theme-icons {
-  display: contents;
-}
-
-[data-mode-icon][hidden] {
-  display: none;
-}
-
-// Link styled like Carbon's header global action (which only renders buttons).
-.carbon-header__action {
-  display: flex;
-  width: 3rem;
-  height: 3rem;
-  align-items: center;
-  justify-content: center;
-  color: $icon-primary;
-  transition: background-color $duration-fast-02 motion(standard, productive);
-
-  &:hover {
-    background-color: $background-hover;
-  }
-
-  &:focus-visible {
-    outline: 2px solid $focus;
-    outline-offset: -2px;
-  }
-
-  svg {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
 }

@@ -22,3 +22,23 @@
     {%- if not loop.last %}<br/>{%- endif %}
   {%- endfor %}
 {%- endmacro -%}
+
+{#-
+  A header global action: Carbon's icon button with tooltip, in the markup
+  of Carbon's IconButton (popover classes from @carbon/styles). The tooltip
+  text also names the button (aria-labelledby). Pass `href` for a link.
+-#}
+{%- macro header_action(id, label, href="", attrs="") -%}
+<span class="cds--popover-container cds--popover--caret cds--popover--high-contrast cds--tooltip cds--popover--bottom-end cds--icon-tooltip" data-carbon-tooltip>
+  {%- set classes = "cds--btn cds--btn--ghost cds--btn--icon-only cds--btn--lg cds--layout--size-lg cds--header__action" %}
+  {%- if href %}
+  <a class="{{ classes }}" href="{{ href|e }}" aria-labelledby="carbon-tooltip-{{ id }}" {{ attrs }}>{{ caller() }}</a>
+  {%- else %}
+  <button type="button" class="{{ classes }}" aria-labelledby="carbon-tooltip-{{ id }}" {{ attrs }}>{{ caller() }}</button>
+  {%- endif %}
+  <span class="cds--popover" aria-hidden="true">
+    <span class="cds--popover-content cds--tooltip-content" id="carbon-tooltip-{{ id }}" role="tooltip">{{ label|e }}</span>
+    <span class="cds--popover-caret"></span>
+  </span>
+</span>
+{%- endmacro -%}

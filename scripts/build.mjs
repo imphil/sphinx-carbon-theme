@@ -31,6 +31,8 @@ const ICONS = [
   "arrow--left",
   "arrow--right",
   "chevron--down",
+  "menu",
+  "close",
   "edit",
 ];
 

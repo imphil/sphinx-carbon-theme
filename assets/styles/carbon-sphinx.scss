@@ -19,7 +19,11 @@
 // Layout size/density classes and tokens used by component styles below.
 @use '@carbon/styles/scss/layout';
 
-// Carbon components whose CSS classes the templates use directly.
+// Carbon components whose CSS classes the templates use directly. The UI
+// shell (header, side nav, header panel) is plain HTML with these classes.
+@use '@carbon/styles/scss/components/ui-shell';
+@use '@carbon/styles/scss/components/button';
+@use '@carbon/styles/scss/components/tooltip';
 @use '@carbon/styles/scss/components/link';
 @use '@carbon/styles/scss/components/breadcrumb';
 @use '@carbon/styles/scss/components/search';

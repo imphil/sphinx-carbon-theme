@@ -57,12 +57,15 @@ def test_page_structure(demo: Path) -> None:
     assert "cds--white" in body["class"]
     assert body["data-light-theme"] == "white"
     assert body["data-dark-theme"] == "g100"
-    assert page.find("cds-header") is not None
-    assert page.find("cds-side-nav") is not None
+    # The UI shell is static HTML with Carbon's classes: complete on first
+    # paint, no custom elements that wait for JavaScript.
+    assert page.select_one("header.cds--header") is not None
+    assert page.select_one("nav.cds--side-nav#carbon-side-nav") is not None
+    assert not [tag.name for tag in page.find_all(lambda t: "-" in t.name)]
     assert page.find("main", id="main-content") is not None
     assert page.select_one("article.carbon-article h1").get_text(strip=True).startswith("Code")
     # Current page is marked in the navigation.
-    current = page.select_one("nav.carbon-nav a.current")
+    current = page.select_one(".carbon-nav-tree a.current")
     assert current is not None and current.get_text(strip=True) == "Code"
     # Breadcrumbs and pager.
     assert page.select("nav.carbon-breadcrumb .cds--breadcrumb-item")
@@ -82,13 +85,27 @@ def test_no_cdn_requests(demo: Path) -> None:
 
 def test_icons_inlined(demo: Path) -> None:
     page = soup(demo / "index.html")
-    assert page.select("cds-header-global-action svg")
+    assert page.select(".cds--header__global .cds--header__action svg")
 
 
 def test_search_page(demo: Path) -> None:
     page = soup(demo / "search.html")
     field = page.select_one("article .cds--search input[name=q]")
     assert field is not None
+
+
+def test_header_actions(demo: Path) -> None:
+    page = soup(demo / "kitchen-sink" / "index.html")
+    # Without JavaScript the search action is a plain link to the search page.
+    search = page.select_one("a[data-carbon-search-toggle]")
+    assert search["href"] == "../search.html"
+    # Each action is named by its Carbon tooltip.
+    for action in page.select(".cds--header__global .cds--header__action"):
+        tooltip = page.find(id=action["aria-labelledby"])
+        assert tooltip is not None and tooltip["role"] == "tooltip"
+        assert tooltip.get_text(strip=True)
+    toggle = page.select_one("[data-carbon-menu-toggle]")
+    assert toggle["aria-controls"] == "carbon-side-nav"
 
 
 def test_options(tmp_path: Path) -> None:
@@ -110,8 +127,9 @@ def test_options(tmp_path: Path) -> None:
     page = soup(tmp_path / "out" / "index.html")
     assert page.body["data-light-theme"] == "g10"
     assert page.body["data-dark-theme"] == "g90"
-    assert page.find("cds-header-name")["prefix"] == "IBM"
-    items = page.find_all("cds-header-nav-item")
+    name = page.select_one("a.cds--header__name")
+    assert name.select_one(".cds--header__name--prefix").get_text() == "IBM"
+    items = page.select(".cds--header__nav a.cds--header__menu-item")
     assert [i["href"] for i in items] == ["#", "https://example.com"]
     assert page.select_one(".carbon-toc") is None
     assert page.select_one(".carbon-edit-link") is None
@@ -133,7 +151,7 @@ def test_edit_link(tmp_path: Path) -> None:
     warnings = build(src, tmp_path / "out")
     assert warnings == "", warnings
     page = soup(tmp_path / "out" / "guide" / "page.html")
-    header_link = page.select_one("a.carbon-header__action")
+    header_link = page.select_one("a.cds--header__action[aria-labelledby='carbon-tooltip-repository']")
     assert header_link["href"] == "https://github.com/org/proj"
     link = page.select_one(".carbon-edit-link a")
     assert link["href"] == "https://github.com/org/proj/edit/dev/docs/guide/page.rst"
@@ -157,7 +175,7 @@ def test_edit_link_template(tmp_path: Path) -> None:
     assert link["href"] == "https://git.example.com/edit/index.rst"
     assert link.get_text(strip=True) == "Edit this page"
     # No source_repository, no header link.
-    assert page.select_one("a.carbon-header__action") is None
+    assert page.select_one("[aria-labelledby='carbon-tooltip-repository']") is None
 
 
 def test_repository_unknown_host(tmp_path: Path) -> None:
@@ -172,7 +190,8 @@ def test_repository_unknown_host(tmp_path: Path) -> None:
     assert warnings == "", warnings
     page = soup(tmp_path / "out" / "index.html")
     # Header link with a generic icon; no edit link (URL layout unknown).
-    assert page.select_one("a.carbon-header__action")["href"] == "https://codeberg.org/org/proj"
+    repo = page.select_one("a[aria-labelledby='carbon-tooltip-repository']")
+    assert repo["href"] == "https://codeberg.org/org/proj"
     assert page.select_one(".carbon-edit-link") is None
 
 

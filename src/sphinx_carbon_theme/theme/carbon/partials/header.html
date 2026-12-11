@@ -1,58 +1,63 @@
-{%- from "partials/macros.html" import icon with context %}
-<cds-header aria-label="{{ project|e }}">
-  <cds-header-menu-button
-    button-label-active="{{ _('Close menu') }}"
-    button-label-inactive="{{ _('Open menu') }}"
-    collapse-mode="responsive"></cds-header-menu-button>
-  <cds-header-name href="{{ pathto(root_doc)|e }}" prefix="{{ theme_header_prefix|e }}">
+{#-
+  Carbon UI shell header as static HTML with @carbon/styles' ui-shell classes
+  (the markup Carbon's React Header components render). It is laid out by CSS
+  alone, so it is complete on first paint; carbon-sphinx.js only adds
+  behaviour (menu, search panel, theme toggle, tooltips).
+-#}
+{%- from "partials/macros.html" import icon, header_action with context %}
+<header class="cds--header" aria-label="{{ project|e }}">
+  <button type="button"
+          class="cds--header__action cds--header__menu-trigger cds--header__menu-toggle cds--header__menu-toggle__hidden"
+          data-carbon-menu-toggle
+          aria-controls="carbon-side-nav"
+          aria-expanded="false"
+          aria-label="{{ _('Open menu') }}"
+          title="{{ _('Open menu') }}"
+          data-label-open="{{ _('Open menu') }}"
+          data-label-close="{{ _('Close menu') }}">
+    {{- icon("menu", attrs='data-menu-icon="closed"') -}}
+    {{- icon("close", attrs='data-menu-icon="open" hidden') -}}
+  </button>
+  <a class="cds--header__name" href="{{ pathto(root_doc)|e }}">
     {%- if logo_url %}<img class="carbon-header__logo" src="{{ logo_url|e }}" alt="{{ logo_alt|e }}" />{% endif -%}
+    {%- if theme_header_prefix %}<span class="cds--header__name--prefix">{{ theme_header_prefix|e }}</span>&nbsp;{% endif -%}
     {{ project|e }}
-  </cds-header-name>
+  </a>
   {%- if carbon_header_links %}
-  <cds-header-nav menu-bar-label="{{ project|e }}">
-    {%- for link in carbon_header_links %}
-    <cds-header-nav-item href="{{ link.url|e }}">{{ link.name|e }}</cds-header-nav-item>
-    {%- endfor %}
-  </cds-header-nav>
+  <nav class="cds--header__nav" aria-label="{{ project|e }}">
+    <ul class="cds--header__menu-bar">
+      {%- for link in carbon_header_links %}
+      <li><a class="cds--header__menu-item" href="{{ link.url|e }}"><span class="cds--text-truncate--end">{{ link.name|e }}</span></a></li>
+      {%- endfor %}
+    </ul>
+  </nav>
   {%- endif %}
-  <div class="carbon-header__global">
+  <div class="cds--header__global">
     {%- if builder != "singlehtml" %}
-    <cds-header-global-action
-      data-carbon-search-toggle
-      panel-id="carbon-search-panel"
-      aria-label="{{ _('Search') }}"
-      tooltip-text="{{ _('Search') }}"
-      tooltip-alignment="end">
-      {{ icon("search", attrs='slot="icon"') }}
-    </cds-header-global-action>
+    {#- A link to the search page; the script turns it into the panel toggle. #}
+    {%- call header_action("search", _("Search"), href=pathto("search"), attrs="data-carbon-search-toggle") %}
+      {{- icon("search") -}}
+    {%- endcall %}
     {%- endif %}
     {%- if carbon_repository %}
-    {#- cds-header-global-action renders a <button>; a plain link styled as a header action instead. #}
-    <a class="carbon-header__action" href="{{ carbon_repository.url|e }}"
-       aria-label="{{ _('Source repository') }}" title="{{ _('Source repository') }}">
+    {%- call header_action("repository", _("Source repository"), href=carbon_repository.url) %}
       {{- icon(carbon_repository.icon) -}}
-    </a>
+    {%- endcall %}
     {%- endif %}
-    <cds-header-global-action
-      data-carbon-theme-toggle
-      aria-label="{{ _('Theme') }}"
-      tooltip-text="{{ _('Theme') }}"
-      tooltip-alignment="end">
-      <span slot="icon" class="carbon-theme-icons">
-        {{- icon("contrast", attrs='data-mode-icon="auto"') -}}
-        {{- icon("light", attrs='data-mode-icon="light" hidden') -}}
-        {{- icon("asleep", attrs='data-mode-icon="dark" hidden') -}}
-      </span>
-    </cds-header-global-action>
+    {%- call header_action("theme", _("Theme"), attrs="data-carbon-theme-toggle") %}
+      {{- icon("contrast", attrs='data-mode-icon="auto"') -}}
+      {{- icon("light", attrs='data-mode-icon="light" hidden') -}}
+      {{- icon("asleep", attrs='data-mode-icon="dark" hidden') -}}
+    {%- endcall %}
   </div>
-  {%- if builder != "singlehtml" %}
-  <cds-header-panel id="carbon-search-panel" aria-label="{{ _('Search') }}">
-    <form class="carbon-header-search" action="{{ pathto('search')|e }}" method="get">
-      {%- with search_id = "carbon-header-search-input" %}
-      {%- include "partials/search-field.html" %}
-      {%- endwith %}
-      <p class="carbon-header-search__hint">{% trans %}Press <kbd>/</kbd> to search from anywhere.{% endtrans %}</p>
-    </form>
-  </cds-header-panel>
-  {%- endif %}
-</cds-header>
+</header>
+{%- if builder != "singlehtml" %}
+<div class="cds--header-panel" id="carbon-search-panel" aria-label="{{ _('Search') }}">
+  <form class="carbon-header-search" action="{{ pathto('search')|e }}" method="get">
+    {%- with search_id = "carbon-header-search-input" %}
+    {%- include "partials/search-field.html" %}
+    {%- endwith %}
+    <p class="carbon-header-search__hint">{% trans %}Press <kbd>/</kbd> to search from anywhere.{% endtrans %}</p>
+  </form>
+</div>
+{%- endif %}

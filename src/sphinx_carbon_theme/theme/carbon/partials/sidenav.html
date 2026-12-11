@@ -1,10 +1,13 @@
 {#-
   Side navigation: Sphinx's toctree as plain nested lists inside Carbon's
-  side-nav shell. JavaScript adds expand/collapse buttons; the full tree is
-  usable without it.
+  side-nav shell (@carbon/styles ui-shell classes, as rendered by Carbon's
+  React SideNav). A fixed rail on large screens, opened with the header menu
+  button below that. JavaScript adds expand/collapse buttons; the full tree
+  is usable without it.
 -#}
-<cds-side-nav aria-label="{{ _('Main navigation') }}" collapse-mode="responsive">
-  <cds-side-nav-items>
+<div class="cds--side-nav__overlay" data-carbon-side-nav-overlay></div>
+<nav class="cds--side-nav cds--side-nav__navigation cds--side-nav--ux" id="carbon-side-nav" aria-label="{{ _('Main navigation') }}">
+  <div class="cds--side-nav__items">
     {%- if carbon_header_links %}
     <ul class="carbon-nav carbon-nav-header-links">
       {%- for link in carbon_header_links %}
@@ -12,12 +15,12 @@
       {%- endfor %}
     </ul>
     {%- endif %}
-    <nav class="carbon-nav" aria-label="{{ _('Table of contents') }}">
+    <div class="carbon-nav carbon-nav-tree">
       {{- toctree(
             collapse=theme_navigation_collapse|tobool,
             maxdepth=theme_navigation_depth|toint,
             includehidden=theme_navigation_include_hidden|tobool,
             titles_only=true) }}
-    </nav>
-  </cds-side-nav-items>
-</cds-side-nav>
+    </div>
+  </div>
+</nav>

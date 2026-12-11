@@ -14,9 +14,15 @@ html_theme = "carbon"
   itself, so they are the most stable thing a theme can build on.
   `layout.html` extends it and only replaces the page body; `<head>` stays
   Sphinx's.
-- **Chrome:** Carbon UI shell web components (`@carbon/web-components`:
-  `cds-header`, `cds-side-nav`, header actions and panel), bundled with
-  esbuild. Only the components used are imported.
+- **Chrome:** Carbon's UI shell (header, side nav, header panel, icon
+  buttons with tooltips) as static HTML using the `@carbon/styles` ui-shell
+  classes, i.e. the markup Carbon's React components render. It is laid out
+  by CSS alone, so it is complete on first paint. A small script (bundled
+  with esbuild) only adds behaviour by toggling Carbon's state classes: the
+  menu on small screens, the search panel, tooltips and the theme toggle.
+  The web components (`@carbon/web-components`) were not used: they render
+  only once their script has run, which on long pages is after the whole
+  document has loaded, so the shell flickered in.
 - **Content:** `@carbon/styles` compiled with Sass. Theme tokens are emitted
   as CSS custom properties for all four Carbon themes (white, g10, g90,
   g100), so light/dark mode is a class change on `<body>`. Sphinx's HTML is
@@ -25,8 +31,8 @@ html_theme = "carbon"
 - **Fonts and icons:** IBM Plex and `@carbon/icons`, copied into the theme at
   build time. Nothing is loaded from a CDN.
 - **Navigation:** the Sphinx toctree is rendered as plain nested lists inside
-  `cds-side-nav`, so it works at any depth and without JavaScript; JavaScript
-  adds expand/collapse buttons.
+  Carbon's side nav, so it works at any depth and without JavaScript;
+  JavaScript adds expand/collapse buttons.
 
 ## Building documentation
 
