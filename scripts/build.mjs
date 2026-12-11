@@ -26,9 +26,12 @@ const ICONS = [
   "asleep",
   "contrast",
   "logo--github",
+  "logo--gitlab",
+  "repo--source-code",
   "arrow--left",
   "arrow--right",
   "chevron--down",
+  "edit",
 ];
 
 // Carbon icons used from CSS (as masks), emitted as a generated Sass map.

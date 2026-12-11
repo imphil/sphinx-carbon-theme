@@ -18,8 +18,17 @@ dark_theme = "g100"
 header_prefix = ""
 # Links in the header: a list of {"name": ..., "url": ...} dicts.
 header_links = ""
-# URL of the source repository; shows a GitHub icon in the header.
-repository_url = ""
+# Source repository, configured as in Furo.
+# Repository URL, e.g. "https://github.com/org/project": a link in the header
+# and, on GitHub and GitLab, "Edit this page" links.
+source_repository = ""
+# Branch the edit links point to.
+source_branch = "main"
+# Directory of conf.py within the repository, e.g. "docs/".
+source_directory = ""
+# Edit link for any host: a URL with a {filename} placeholder (the source
+# file relative to conf.py). Takes precedence over the options above.
+source_edit_link = ""
 # Only render the navigation branch of the current page (for huge sites).
 navigation_collapse = "false"
 # Maximum depth of the side navigation (-1: unlimited).

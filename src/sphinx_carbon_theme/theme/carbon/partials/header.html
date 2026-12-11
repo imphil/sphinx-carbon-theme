@@ -26,11 +26,11 @@
       {{ icon("search", attrs='slot="icon"') }}
     </cds-header-global-action>
     {%- endif %}
-    {%- if theme_repository_url %}
+    {%- if carbon_repository %}
     {#- cds-header-global-action renders a <button>; a plain link styled as a header action instead. #}
-    <a class="carbon-header__action" href="{{ theme_repository_url|e }}"
+    <a class="carbon-header__action" href="{{ carbon_repository.url|e }}"
        aria-label="{{ _('Source repository') }}" title="{{ _('Source repository') }}">
-      {{- icon("logo--github") -}}
+      {{- icon(carbon_repository.icon) -}}
     </a>
     {%- endif %}
     <cds-header-global-action

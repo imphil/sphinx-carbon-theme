@@ -7,6 +7,7 @@ from functools import cache
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
+from urllib.parse import urlsplit
 
 from sphinx.util import logging
 
@@ -90,6 +91,55 @@ def _header_links(context: dict[str, Any]) -> list[dict[str, str]]:
     return links
 
 
+def _theme_str(context: dict[str, Any], option: str) -> str:
+    return str(context.get(f"theme_{option}") or "").strip()
+
+
+#: Hosts whose URL layout is known: (substring of the host, display name,
+#: icon, path of the edit view below the repository URL).
+_REPOSITORY_HOSTS = (
+    ("github", "GitHub", "logo--github", "edit"),
+    ("gitlab", "GitLab", "logo--gitlab", "-/edit"),
+)
+
+
+def _repository(context: dict[str, Any]) -> dict[str, str] | None:
+    """Describe the ``source_repository`` option (header icon, edit links)."""
+    url = _theme_str(context, "source_repository").rstrip("/")
+    if not url:
+        return None
+    host = urlsplit(url).netloc.lower()
+    for marker, name, icon, edit_path in _REPOSITORY_HOSTS:
+        if marker in host:
+            return {"url": url, "name": name, "icon": icon, "edit_path": edit_path}
+    return {"url": url, "name": "", "icon": "repo--source-code", "edit_path": ""}
+
+
+def _edit_link(
+    app: Sphinx, context: dict[str, Any], pagename: str, repository: dict[str, str] | None
+) -> tuple[str, str]:
+    """Return the "edit this page" URL and host name, or empty strings.
+
+    Furo's options: ``source_edit_link`` (a URL with a ``{filename}``
+    placeholder), or ``source_repository`` on GitHub or GitLab plus
+    ``source_branch`` and ``source_directory``.
+    """
+    # Only pages built from a source file (not genindex, search, ...).
+    if pagename not in app.env.found_docs:
+        return "", ""
+    filename = Path(app.env.doc2path(pagename, base=False)).as_posix()
+    template = _theme_str(context, "source_edit_link")
+    if template:
+        return template.format(filename=filename), ""
+    if not repository or not repository["edit_path"]:
+        return "", ""
+    branch = _theme_str(context, "source_branch") or "main"
+    directory = _theme_str(context, "source_directory").strip("/")
+    path = f"{directory}/{filename}" if directory else filename
+    url = f"{repository['url']}/{repository['edit_path']}/{branch}/{path}"
+    return url, repository["name"]
+
+
 def _html_page_context(
     app: Sphinx,
     pagename: str,
@@ -106,6 +156,11 @@ def _html_page_context(
     context["carbon_light_theme"] = _theme_zone(context, "light_theme", "white")
     context["carbon_dark_theme"] = _theme_zone(context, "dark_theme", "g100")
     context["carbon_header_links"] = _header_links(context)
+    repository = _repository(context)
+    context["carbon_repository"] = repository
+    context["carbon_edit_url"], context["carbon_edit_host"] = _edit_link(
+        app, context, pagename, repository
+    )
 
 
 def setup(app: Sphinx) -> dict[str, Any]:

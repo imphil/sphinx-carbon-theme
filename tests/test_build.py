@@ -114,6 +114,66 @@ def test_options(tmp_path: Path) -> None:
     items = page.find_all("cds-header-nav-item")
     assert [i["href"] for i in items] == ["#", "https://example.com"]
     assert page.select_one(".carbon-toc") is None
+    assert page.select_one(".carbon-edit-link") is None
+
+
+def test_edit_link(tmp_path: Path) -> None:
+    src = tmp_path / "src"
+    (src / "guide").mkdir(parents=True)
+    (src / "conf.py").write_text(
+        "html_theme = 'carbon'\n"
+        "html_theme_options = {\n"
+        "    'source_repository': 'https://github.com/org/proj/',\n"
+        "    'source_branch': 'dev',\n"
+        "    'source_directory': 'docs/',\n"
+        "}\n"
+    )
+    (src / "index.rst").write_text("Title\n=====\n\n.. toctree::\n\n   guide/page\n")
+    (src / "guide" / "page.rst").write_text("Page\n====\n")
+    warnings = build(src, tmp_path / "out")
+    assert warnings == "", warnings
+    page = soup(tmp_path / "out" / "guide" / "page.html")
+    header_link = page.select_one("a.carbon-header__action")
+    assert header_link["href"] == "https://github.com/org/proj"
+    link = page.select_one(".carbon-edit-link a")
+    assert link["href"] == "https://github.com/org/proj/edit/dev/docs/guide/page.rst"
+    assert link.get_text(strip=True) == "Edit this page on GitHub"
+    # Generated pages have no source file to edit.
+    assert soup(tmp_path / "out" / "genindex.html").select_one(".carbon-edit-link") is None
+
+
+def test_edit_link_template(tmp_path: Path) -> None:
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "conf.py").write_text(
+        "html_theme = 'carbon'\n"
+        "html_theme_options = {'source_edit_link': 'https://git.example.com/edit/{filename}'}\n"
+    )
+    (src / "index.rst").write_text("Title\n=====\n")
+    warnings = build(src, tmp_path / "out")
+    assert warnings == "", warnings
+    page = soup(tmp_path / "out" / "index.html")
+    link = page.select_one(".carbon-edit-link a")
+    assert link["href"] == "https://git.example.com/edit/index.rst"
+    assert link.get_text(strip=True) == "Edit this page"
+    # No source_repository, no header link.
+    assert page.select_one("a.carbon-header__action") is None
+
+
+def test_repository_unknown_host(tmp_path: Path) -> None:
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "conf.py").write_text(
+        "html_theme = 'carbon'\n"
+        "html_theme_options = {'source_repository': 'https://codeberg.org/org/proj'}\n"
+    )
+    (src / "index.rst").write_text("Title\n=====\n")
+    warnings = build(src, tmp_path / "out")
+    assert warnings == "", warnings
+    page = soup(tmp_path / "out" / "index.html")
+    # Header link with a generic icon; no edit link (URL layout unknown).
+    assert page.select_one("a.carbon-header__action")["href"] == "https://codeberg.org/org/proj"
+    assert page.select_one(".carbon-edit-link") is None
 
 
 def test_toc_depth(demo: Path) -> None:

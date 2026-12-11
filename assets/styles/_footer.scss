@@ -6,6 +6,26 @@
 @use '@carbon/styles/scss/motion' as *;
 @use '@carbon/styles/scss/breakpoint' as *;
 
+// "Edit this page on GitHub", as on carbondesignsystem.com.
+.carbon-article .carbon-edit-link {
+  margin: $spacing-09 0 0;
+
+  .cds--link {
+    gap: $spacing-03;
+    align-items: center;
+  }
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+  }
+}
+
+.carbon-edit-link + .carbon-pager {
+  margin-top: $spacing-07;
+}
+
 .carbon-pager {
   display: grid;
   grid-template-columns: 1fr;

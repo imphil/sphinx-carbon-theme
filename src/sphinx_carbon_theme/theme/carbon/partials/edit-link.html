@@ -1,0 +1,13 @@
+{%- from "partials/macros.html" import icon with context %}
+<p class="carbon-edit-link">
+  <a class="cds--link" href="{{ carbon_edit_url|e }}">
+    {{- icon("edit") -}}
+    <span>
+      {%- if carbon_edit_host -%}
+        {% trans host=carbon_edit_host|e %}Edit this page on {{ host }}{% endtrans %}
+      {%- else -%}
+        {{ _("Edit this page") }}
+      {%- endif -%}
+    </span>
+  </a>
+</p>

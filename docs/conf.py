@@ -25,7 +25,10 @@ html_theme_options = {
         {"name": "Docs", "doc": "index"},
         {"name": "Kitchen sink", "doc": "kitchen-sink/index"},
     ],
-    "repository_url": "https://github.com/example/sphinx-carbon-theme",
+    # Header link to the repository and "Edit this page on GitHub" links.
+    "source_repository": "https://github.com/example/sphinx-carbon-theme",
+    "source_branch": "main",
+    "source_directory": "docs/",
 }
 html_last_updated_fmt = "%Y-%m-%d"
 

@@ -38,9 +38,22 @@ All options go into ``html_theme_options``.
    * - ``header_links``
      - ``[]``
      - List of ``{"name": ..., "url": ...}`` or ``{"name": ..., "doc": ...}``.
-   * - ``repository_url``
+   * - ``source_repository``
      - ``""``
-     - Shows a repository link in the header.
+     - Repository URL. Adds a link to it in the header and, for GitHub and
+       GitLab, an "Edit this page" link to the end of each page. Same
+       options as Furo.
+   * - ``source_branch``
+     - ``"main"``
+     - Branch the edit link points to.
+   * - ``source_directory``
+     - ``""``
+     - Directory of ``conf.py`` within the repository, e.g. ``"docs/"``.
+   * - ``source_edit_link``
+     - ``""``
+     - Edit URL for any host, with a ``{filename}`` placeholder (the
+       source file relative to ``conf.py``). Overrides the three options
+       above.
    * - ``navigation_collapse``
      - ``False``
      - Only render the current branch of the navigation (for huge sites).
