@@ -18,6 +18,10 @@
 
 html {
   font-size: 100%;
+  // Always reserve the scrollbar's space. Otherwise a long page is first
+  // painted short, without a scrollbar, and the whole layout jumps sideways
+  // when the scrollbar appears; also between short and long pages.
+  scrollbar-gutter: stable;
   scroll-padding-top: calc(var(--carbon-header-height) + #{$spacing-05});
   -webkit-text-size-adjust: 100%;
 }
